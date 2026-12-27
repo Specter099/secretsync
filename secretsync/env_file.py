@@ -175,7 +175,6 @@ def write_env_file(
         else:
             # Keep existing key unchanged
             new_lines.append(line.raw)
-            written.add(line.key)
 
     # Append brand-new keys (not previously in the file)
     for key, value in updates.items():
