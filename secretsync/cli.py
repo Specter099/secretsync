@@ -72,9 +72,9 @@ _no_mask_option = click.option(
 )
 
 
-def _abort(msg: str, exit_code: int = 1) -> None:
+def _abort(msg: str) -> None:
     console.print(f"[bold red]Error:[/] {escape(msg)}")
-    sys.exit(exit_code)
+    sys.exit(1)
 
 
 def _warn_no_mask(mask: bool) -> None:
