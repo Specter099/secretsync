@@ -46,7 +46,7 @@ def env_file(tmp_path):
 
 
 class TestDiffCommand:
-    def test_diff_no_remote_shows_all_added(self, runner, tmp_path, toml_sm, env_file):
+    def test_diff_no_remote_shows_all_added(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -54,7 +54,7 @@ class TestDiffCommand:
             )
             assert result.exit_code == 0
 
-    def test_diff_json_format(self, runner, tmp_path, toml_sm, env_file):
+    def test_diff_json_format(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -89,7 +89,7 @@ class TestDiffCommand:
             local = {e["key"]: e["local"] for e in json.loads(result.stdout)["entries"]}
             assert local == {"URL": long_url, "LABEL": "[bold]x[/bold]"}
 
-    def test_diff_in_sync_message(self, runner, tmp_path, toml_sm, env_file):
+    def test_diff_in_sync_message(self, runner, toml_sm, env_file):
         with mock_aws():
             # Push first to get in sync
             runner.invoke(
@@ -102,7 +102,7 @@ class TestDiffCommand:
             )
             assert result.exit_code == 0
 
-    def test_status_alias(self, runner, tmp_path, toml_sm, env_file):
+    def test_status_alias(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -117,7 +117,7 @@ class TestDiffCommand:
 
 
 class TestPushCommand:
-    def test_push_dry_run_writes_nothing(self, runner, tmp_path, toml_sm, env_file):
+    def test_push_dry_run_writes_nothing(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -129,7 +129,7 @@ class TestPushCommand:
             with pytest.raises(client.exceptions.ResourceNotFoundException):
                 client.get_secret_value(SecretId="cli-test/app")
 
-    def test_push_force_no_prompt(self, runner, tmp_path, toml_sm, env_file):
+    def test_push_force_no_prompt(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -143,7 +143,7 @@ class TestPushCommand:
             assert data["DB_HOST"] == "localhost"
             assert data["DB_PORT"] == "5432"
 
-    def test_push_aborted_when_user_declines(self, runner, tmp_path, toml_sm, env_file):
+    def test_push_aborted_when_user_declines(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -160,7 +160,7 @@ class TestPushCommand:
             )
             assert result.exit_code != 0
 
-    def test_push_json_format(self, runner, tmp_path, toml_sm, env_file):
+    def test_push_json_format(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -177,7 +177,7 @@ class TestPushCommand:
             )
             assert result.exit_code == 0
 
-    def test_push_already_in_sync(self, runner, tmp_path, toml_sm, env_file):
+    def test_push_already_in_sync(self, runner, toml_sm, env_file):
         with mock_aws():
             # Push once
             runner.invoke(
@@ -286,7 +286,7 @@ class TestConfigValidation:
 
 
 class TestSafety:
-    def test_output_masks_all_values_by_default(self, runner, tmp_path, toml_sm, env_file):
+    def test_output_masks_all_values_by_default(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -296,7 +296,7 @@ class TestSafety:
             assert "localhost" not in result.stdout
             assert "5432" not in result.stdout
 
-    def test_push_leaves_unchanged_keys_alone(self, runner, tmp_path, toml_sm, env_file):
+    def test_push_leaves_unchanged_keys_alone(self, runner, toml_sm, env_file):
         with mock_aws():
             client = boto3.client("secretsmanager", region_name=REGION)
             client.create_secret(
@@ -318,7 +318,7 @@ class TestSafety:
                 "DB_PASS": "secret123",
             }
 
-    def test_pull_prune_refuses_empty_remote(self, runner, tmp_path, toml_sm, env_file):
+    def test_pull_prune_refuses_empty_remote(self, runner, toml_sm, env_file):
         with mock_aws():
             result = runner.invoke(
                 cli,
@@ -366,7 +366,7 @@ class TestSafety:
         assert result.exception is None or isinstance(result.exception, SystemExit)
         assert "Error:" in result.stderr
 
-    def test_aws_error_is_a_clean_error(self, runner, tmp_path, toml_sm, env_file):
+    def test_aws_error_is_a_clean_error(self, runner, toml_sm, env_file):
         with mock_aws():
             client = boto3.client("secretsmanager", region_name=REGION)
             client.create_secret(Name="cli-test/app", SecretString="not-json")
